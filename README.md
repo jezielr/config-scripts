@@ -1,3 +1,8 @@
+Agregar permiso de ejecución a los scripts dentro de la carpeta
+
+chmod +r ~/scripts_jz/*.sh
+
+
 Insertar esta linea en .bashrc al final
 
 # Ruta de tu carpeta de scripts
