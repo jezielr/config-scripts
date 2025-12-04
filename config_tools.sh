@@ -21,14 +21,32 @@ mc-dinamic() {
     mc "$ruta_local" "sh://$usuario@$host:$puerto$ruta_remota"
 }
 
-mc-ip() {
-    read -p "IP o Dominio: " host
-    
-    if [ -z "$host" ]; then
-        echo "Error: Debes ingresar una IP o dominio"
+mc-ssh() {
+    if [ -z "$1" ]; then
+        echo "Uso: mc-ssh <nombre_host> [ruta_remota]"
+        echo ""
+        echo "Hosts disponibles:"
+        grep -E "^Host " ~/.ssh/config | awk '{print "  - " $2}' | grep -v "\*"
         return 1
     fi
     
-    echo "Conectando a: sh://userland@$host:2022/home/userland"
-    mc . "sh://userland@$host:2022/home/userland"
+    host="$1"
+    
+    if [ -n "$2" ]; then
+        # Si se especifica ruta personalizada
+        remote_path="$2"
+    else
+        # Obtener el usuario del config
+        user=$(ssh -G "$host" | grep "^user " | awk '{print $2}')
+        
+        # Construir la ruta HOME según el usuario
+        if [ "$user" = "root" ]; then
+            remote_path="/root"
+        else
+            remote_path="/home/$user"
+        fi
+    fi
+    
+    echo "Conectando a: sh://$host$remote_path"
+    mc . "sh://$host$remote_path"
 }
