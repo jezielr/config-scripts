@@ -29,6 +29,6 @@ mc-ip() {
         return 1
     fi
     
-    echo "Conectando a: sh://userland@$host:2022/home/userland"
-    mc . "sh://userland@$host:2022/home/userland"
+    echo "Conectando a: sh://root@$host:2222/root"
+    mc . "sh://root@$host:2222/root"
 }

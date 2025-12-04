@@ -1,12 +1,12 @@
 Agregar permiso de ejecución a los scripts dentro de la carpeta
 
-chmod +r ~/scripts_jz/*.sh
+chmod +r ~/config-scripts/*.sh
 
 
 Insertar esta linea en .bashrc al final
 
 # Ruta de tu carpeta de scripts
-SCRIPTS_DIR="$HOME/scripts_jz"
+SCRIPTS_DIR="$HOME/config-scripts"
 
 # Verificar si la carpeta existe
 if [ -d "$SCRIPTS_DIR" ]; then
