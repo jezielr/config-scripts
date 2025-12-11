@@ -1,4 +1,9 @@
 #!/bin/bash
+
+if ! command -v docker > /dev/null 2>&1; then
+    return 0
+fi
+
 # Script para iniciar un contenedor Docker
 
 # Verificar si el contenedor ya está corriendo
