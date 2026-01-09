@@ -21,6 +21,14 @@ mc-dinamic() {
     mc "$ruta_local" "sh://$usuario@$host:$puerto$ruta_remota"
 }
 
+ssh-ls(){
+    if [ -z "$1" ]; then
+        echo "Hosts disponibles:"
+        grep -E "^Host " ~/.ssh/config | awk '{print "  - " $2}' | grep -v "\*"
+        return 1
+    fi
+}
+
 mc-ssh() {
     if [ -z "$1" ]; then
         echo "Uso: mc-ssh <nombre_host> [ruta_remota]"
