@@ -24,7 +24,19 @@ mc-dinamic() {
 ssh-ls(){
     if [ -z "$1" ]; then
         echo "Hosts disponibles:"
-        grep -E "^Host " ~/.ssh/config | awk '{print "  - " $2}' | grep -v "\*"
+
+        # Combinar todos los hosts
+        {
+            # Hosts desde ~/.ssh/config
+            [ -f ~/.ssh/config ] && grep -E "^Host " ~/.ssh/config | awk '{for(i=2;i<=NF;i++) print $i}' | grep -v "\*"
+
+            # Hosts desde todos los archivos dentro de ~/.ssh/hosts/
+            [ -d ~/.ssh/hosts ] && for file in ~/.ssh/hosts/*; do
+                [ -f "$file" ] || continue
+                grep -E "^Host " "$file" | awk '{for(i=2;i<=NF;i++) print $i}' | grep -v "\*"
+            done
+        } | sort -u | awk '{print "  - " $1}'  # eliminar duplicados y ordenar
+
         return 1
     fi
 }
@@ -34,7 +46,17 @@ mc-ssh() {
         echo "Uso: mc-ssh <nombre_host> [ruta_remota]"
         echo ""
         echo "Hosts disponibles:"
-        grep -E "^Host " ~/.ssh/config | awk '{print "  - " $2}' | grep -v "\*"
+        # Combinar todos los hosts
+        {
+            # Hosts desde ~/.ssh/config
+            [ -f ~/.ssh/config ] && grep -E "^Host " ~/.ssh/config | awk '{for(i=2;i<=NF;i++) print $i}' | grep -v "\*"
+
+            # Hosts desde todos los archivos dentro de ~/.ssh/hosts/
+            [ -d ~/.ssh/hosts ] && for file in ~/.ssh/hosts/*; do
+                [ -f "$file" ] || continue
+                grep -E "^Host " "$file" | awk '{for(i=2;i<=NF;i++) print $i}' | grep -v "\*"
+            done
+        } | sort -u | awk '{print "  - " $1}'  # eliminar duplicados y ordenar
         return 1
     fi
     
