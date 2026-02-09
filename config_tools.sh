@@ -60,15 +60,51 @@ mc-ssh() {
         return 1
     fi
     
-    host="$1"
+    host_alias="$1"
+    
+    # Validar si el host existe en los archivos de configuración
+    host_exists=0
+    
+    # Buscar en ~/.ssh/config
+    if [ -f ~/.ssh/config ]; then
+        if grep -q "^Host.*\b$host_alias\b" ~/.ssh/config; then
+            host_exists=1
+        fi
+    fi
+    
+    # Buscar en ~/.ssh/hosts/* si no se encontró
+    if [ $host_exists -eq 0 ] && [ -d ~/.ssh/hosts ]; then
+        for file in ~/.ssh/hosts/*; do
+            [ -f "$file" ] || continue
+            if grep -q "^Host.*\b$host_alias\b" "$file"; then
+                host_exists=1
+                break
+            fi
+        done
+    fi
+    
+    # Si el host no existe, mostrar error
+    if [ $host_exists -eq 0 ]; then
+        echo "Error: El host '$host_alias' no existe en la configuración SSH"
+        echo ""
+        echo "Ejecuta 'mc-ssh' sin argumentos para ver los hosts disponibles"
+        return 1
+    fi
+    
+    # Obtener usuario y hostname real del config usando el alias completo
+    user=$(ssh -G "$host_alias" 2>/dev/null | grep "^user " | awk '{print $2}')
+    hostname=$(ssh -G "$host_alias" 2>/dev/null | grep "^hostname " | awk '{print $2}')
+    
+    # Verificar si se pudo obtener la configuración
+    if [ -z "$user" ] || [ -z "$hostname" ]; then
+        echo "Error: No se pudo obtener la configuración para '$host_alias'"
+        return 1
+    fi
     
     if [ -n "$2" ]; then
         # Si se especifica ruta personalizada
         remote_path="$2"
     else
-        # Obtener el usuario del config
-        user=$(ssh -G "$host" | grep "^user " | awk '{print $2}')
-        
         # Construir la ruta HOME según el usuario
         if [ "$user" = "root" ]; then
             remote_path="/root"
@@ -77,6 +113,9 @@ mc-ssh() {
         fi
     fi
     
-    echo "Conectando a: sh://$host$remote_path"
-    mc . "sh://$host$remote_path"
+    # Construir la URL de conexión con usuario@hostname
+    connection_url="sh://${user}@${hostname}${remote_path}"
+    
+    echo "Conectando a: $connection_url (alias: $host_alias)"
+    mc . "$connection_url"
 }
