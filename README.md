@@ -8,7 +8,7 @@ chmod +r ~/config-scripts/*.sh
 
 ```bash
 # Ruta de tu carpeta de scripts
-SCRIPTS_DIR="$HOME/config-scripts"
+SCRIPTS_DIR="$HOME/.config/config-scripts"
 
 # Verificar si la carpeta existe
 if [ -d "$SCRIPTS_DIR" ]; then

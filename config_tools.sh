@@ -102,20 +102,22 @@ mc-ssh() {
     fi
     
     if [ -n "$2" ]; then
-        # Si se especifica ruta personalizada
         remote_path="$2"
     else
-        # Construir la ruta HOME según el usuario
-        if [ "$user" = "root" ]; then
+        # Como no sabemos el usuario exacto sin ssh -G, 
+        # podemos intentar entrar al home por defecto omitiendo la ruta
+        # o manteniendo el ssh -G solo para la ruta si es crítico.
+        user_info=$(ssh -G "$host_alias" 2>/dev/null | grep "^user " | awk '{print $2}')
+        if [ "$user_info" = "root" ]; then
             remote_path="/root"
         else
-            remote_path="/home/$user"
+            remote_path="/home/$user_info"
         fi
     fi
     
-    # Construir la URL de conexión con usuario@hostname
-    connection_url="sh://${user}@${hostname}${remote_path}"
-    
-    echo "Conectando a: $connection_url (alias: $host_alias)"
+    # LA CLAVE: Usar el alias del host directamente en la URL
+    connection_url="sh://${host_alias}${remote_path}"
+
+    echo "Conectando a: $connection_url"
     mc . "$connection_url"
 }
