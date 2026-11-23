@@ -46,6 +46,12 @@ _bash_run() {
 
 # Crea un wrapper zsh por cada función definida en los scripts
 if [[ -d "$SCRIPTS_DIR" ]]; then
+    # Alias: se cargan directo en zsh (alias.sh, aliases-docker.sh, etc.)
+    for f in "$SCRIPTS_DIR"/alias*.sh(N-.); do
+        source "$f"
+    done
+    unset f
+
     for fn in ${(f)"$(bash --noprofile --norc -c '
         for f in "$1"/*.sh; do
             [ -f "$f" ] && [ -r "$f" ] && . "$f"
@@ -65,4 +71,13 @@ fi
 source ~/.zshrc
 type ssh-ls        # debería decir: ssh-ls is a shell function
 ssh-ls
+```
+## Credenciales de Cloudflare (`cfdeploy`)
+
+`cfdeploy` lee `CLOUDFLARE_ACCOUNT_ID` y `CLOUDFLARE_API_TOKEN` desde `.env` en esta carpeta (ignorado por git).
+
+```bash
+cp .env.example .env
+chmod 600 .env
+# editar .env y colocar los valores
 ```

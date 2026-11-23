@@ -1,6 +1,5 @@
 #!/bin/bash
-alias open="explorer.exe ."
-alias code="code ."
+
 mc-dinamic() {
     echo "=== Conexión MC con SFTP ==="
     
