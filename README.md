@@ -1,7 +1,7 @@
 ## Agregar permiso de ejecución a los scripts dentro de la carpeta
 
 ```bash
-chmod +r ~/config-scripts/*.sh
+chmod +r ~/.config/config-scripts/*.sh
 ```
 
 ## Insertar estas linea en .bashrc al final
